@@ -55,7 +55,6 @@ h2 {
   background: #fff;
 }
 
-/* toggle */
 .switch {
   display: inline-flex;
   align-items: center;
@@ -102,7 +101,6 @@ h2 {
   font-size: 13px;
 }
 
-/* add form */
 .add-form {
   display: flex;
   gap: 8px;
@@ -173,7 +171,6 @@ code {
 
 .message.ok { color: #188038; }
 
-/* list */
 .count {
   margin-left: 4px;
   color: var(--fg-sub);

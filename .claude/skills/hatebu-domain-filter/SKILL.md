@@ -69,9 +69,9 @@ Service Worker の3か所から素の `<script>` / `importScripts` で共有し�
 (スキーム有無どちらもOK、末尾ドットを除去、ラベルが1つだけのものは拒否)。
 
 - **マッチは完全一致のみ**。`example.com` を登録しても `news.example.com` は消えない
-  (ユーザーの明示的な選択。変更する場合はREADMEの仕様メモも直すこと)。
+  (仕様として決めている。変更する場合はREADMEの仕様メモも直すこと)。
 - IDNは `URL` がpunycodeにするが、はてブの `/site/` リンクもpunycodeなので両者は一致する。
-- 表示テキストではなく href 由来のホストで比較しているので、上記 note.com のようなケースでも
+- 表示テキストではなく href 由来のホストで比較しているので、上記のパス付きで表示されるブログサービスでも
   ドメイン単位で正しく揃う。
 
 ## テスト
@@ -86,6 +86,8 @@ NODE_PATH=<scratch>/node_modules node test/e2e.js
 
 通常のリリース版Chromeは `--load-extension` を無視するので、未パッケージ拡張の
 自動テストにはBrave Nightly(またはChrome for Testing)が必要。
+ブラウザは `test/background-browser.js` の `launchBackground()` で裏で起動し(`open -g -n` + CDP 接続)、
+ページも裏の窓に1枚ずつ開くので、作業中のアプリから前面を奪わない。
 設定画面のトグルは `input` を `opacity:0` で隠して `.switch-track` を見せているため、
 Playwrightからは `check()/uncheck()` ではなく `.switch-track` をクリックする。
 

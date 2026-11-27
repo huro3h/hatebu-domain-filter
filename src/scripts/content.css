@@ -1,13 +1,7 @@
-/* Cards whose domain is registered. Loaded at document_start so the rule is
-   in place before the entry list renders. */
 .hdf-hidden {
   display: none !important;
 }
 
-/* Hover-only "hide this domain" button, inserted right after the card's
-   domain link so it is obvious which domain gets registered. It keeps its
-   space at opacity 0 rather than display:none, so revealing it doesn't
-   reflow the card's meta line. */
 .hdf-block-btn {
   display: inline-flex;
   align-items: center;

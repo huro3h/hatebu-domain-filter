@@ -2,8 +2,6 @@ importScripts('../lib/domainStore.js');
 
 const { STORAGE_KEY, defaultData, getData } = DomainStore;
 
-// chrome.action.setIcon's `path` needs fully-resolved extension URLs from a
-// service worker; relative strings resolve against the wrong base.
 function iconSet(suffix) {
   const sizes = [16, 32, 48, 128];
   return Object.fromEntries(
@@ -37,5 +35,4 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && Object.hasOwn(changes, STORAGE_KEY)) refreshActionUi();
 });
 
-// No popup: the toolbar icon is a shortcut to the settings page.
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());

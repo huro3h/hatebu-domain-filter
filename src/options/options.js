@@ -16,8 +16,6 @@
     bulkMessage: document.getElementById('bulk-message'),
   };
 
-  // The bulk textarea is a free-text draft: while the user is editing it we
-  // don't overwrite it from storage (e.g. when a card is hidden in another tab).
   let bulkDirty = false;
 
   const dateFormat = new Intl.DateTimeFormat('ja-JP', {
@@ -119,7 +117,6 @@
     await reload();
   });
 
-  // Keep the page in sync with hides done from a Hatena tab while it's open.
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && Object.hasOwn(changes, DomainStore.STORAGE_KEY)) reload();
   });

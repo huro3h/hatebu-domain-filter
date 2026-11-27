@@ -55,9 +55,15 @@ src/lib/            ストレージとドメイン正規化(設定画面・conte
 src/scripts/        content script と Service Worker
 src/options/        設定画面
 test/e2e.js         実サイトに対するE2Eテスト(Playwright + Brave Browser Nightly)
+test/background-browser.js  E2Eテスト用に Brave Browser Nightly を裏で起動するヘルパー
 ```
 
-E2Eテストの実行方法は `test/e2e.js` の冒頭コメントを参照してください。
+E2Eテストは、Playwright を作業用ディレクトリに入れてから実行します。
+
+```sh
+cd <作業用ディレクトリ> && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i playwright
+NODE_PATH=<作業用ディレクトリ>/node_modules node test/e2e.js
+```
 
 ## ライセンス
 

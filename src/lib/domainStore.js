@@ -1,8 +1,3 @@
-/**
- * Shared storage/data-model module for Hatebu Domain Filter.
- * Loaded as a plain script in the options page, the content script and the
- * service worker (attaches itself to `self.DomainStore`).
- */
 (function (root) {
   'use strict';
 
@@ -11,9 +6,6 @@
   function defaultData() {
     return {
       enabled: true,
-      // [{ id, value, createdAt }] — `value` is a normalized hostname.
-      // Matching is exact-host only (see normalizeDomain): registering
-      // "example.com" does NOT hide "news.example.com".
       domains: [],
     };
   }
@@ -22,32 +14,20 @@
     return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   }
 
-  /**
-   * Turn whatever the user typed into a bare hostname, or return null if it
-   * can't be one. Accepts a full URL ("https://example.com/a?b=1"), a
-   * host:port, or a bare host. IDNs come back punycoded, which is also the
-   * form Hatena puts in its own "/site/<host>/" links, so the two sides match.
-   */
   function normalizeDomain(input) {
     const raw = String(input || '').trim().toLowerCase();
     if (!raw) return null;
 
     let host = null;
     try {
-      // The scheme is dropped by the URL parser either way; adding one lets a
-      // bare host go through the same path as a pasted URL.
       host = new URL(/^[a-z][a-z0-9+.-]*:\/\//.test(raw) ? raw : `http://${raw}`).hostname;
     } catch (e) {
       return null;
     }
 
-    // A trailing dot ("example.com.") is a valid FQDN but never what Hatena
-    // renders, so treat it as the same host.
     host = host.replace(/\.$/, '');
 
     if (!host || host.length > 253) return null;
-    // Require at least one dot: single labels ("localhost", a stray word typed
-    // into the add form) are never article domains on Hatena.
     if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(host)) return null;
 
     return host;
@@ -111,12 +91,6 @@
     return data;
   }
 
-  /**
-   * Replace the whole list from newline-separated text (the options page's
-   * bulk edit box). Unparseable lines are reported back rather than dropped
-   * silently, and duplicates collapse to the first occurrence. Existing
-   * entries keep their id/createdAt so a no-op save doesn't reshuffle the list.
-   */
   async function replaceDomainsFromText(text) {
     const data = await getData();
     const previous = new Map(data.domains.map((d) => [d.value, d]));
@@ -142,7 +116,6 @@
     return { data, invalid };
   }
 
-  /** Fast lookup structure for the content script. */
   function compile(data) {
     const enabled = !!data.enabled;
     return {

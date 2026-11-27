@@ -1,14 +1,3 @@
-/**
- * End-to-end check for Hatebu Domain Filter, run against the live
- * b.hatena.ne.jp (there is no fixture: the point is to catch Hatena's markup
- * changing under us).
- *
- * Playwright drives Brave Browser Nightly — retail Chrome silently ignores
- * --load-extension, so an unpacked extension never loads there.
- *
- *   cd /tmp/scratch && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm i playwright
- *   NODE_PATH=/tmp/scratch/node_modules node test/e2e.js
- */
 const { chromium } = require('playwright');
 const { launchBackground } = require('./background-browser.js');
 const os = require('os'), path = require('path'), fs = require('fs');
@@ -29,25 +18,19 @@ const hiddenState = (page, domain) =>
 
 (async () => {
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hdf-e2e-'));
-  // ブラウザは裏で起動し、作業中のアプリから前面を奪わない (background-browser.js を参照)。
   const browser = await launchBackground(chromium, { extension: EXT, userDataDir });
   const { context } = browser;
-  // ページも裏の窓に1枚ずつ開く。内寸は Playwright の既定ビューポートと同じ 1280×720。
   const openPage = () => browser.openPage('about:blank', { width: 1280, height: 720 });
 
   const page = await openPage();
   page.setDefaultTimeout(60000);
   await page.goto('https://b.hatena.ne.jp/hotentry/all', { waitUntil: 'domcontentloaded', timeout: 90000 });
-  // `li.entrylist-image-entry` is also used by empty ad placeholders
-  // (`.river-placement`), which never become visible — wait for a real card.
   await page.waitForSelector('li.entrylist-image-entry:not(.river-placement)', { timeout: 60000 });
   await page.waitForSelector('.hdf-card', { timeout: 20000 });
 
   const marked = await page.evaluate(() => document.querySelectorAll('.hdf-card').length);
   check('hotentry: cards detected by content script', marked > 10, `${marked} cards`);
 
-  // Prefer a domain with several entries, so "hides every card of a domain"
-  // is actually exercised.
   const target = await page.evaluate(() => {
     const counts = new Map();
     for (const card of document.querySelectorAll('.hdf-card')) {
@@ -102,7 +85,6 @@ const hiddenState = (page, domain) =>
   );
   check('options: a pasted URL is normalized to a hostname', true, 'www.example.com');
 
-  // Search results use the other layout (li.bookmark-item > .centerarticle-entry).
   const searchPage = await openPage();
   await searchPage.goto(`https://b.hatena.ne.jp/search/text?q=${encodeURIComponent(target.domain.split('.')[0])}`,
     { waitUntil: 'domcontentloaded', timeout: 90000 });
@@ -115,7 +97,6 @@ const hiddenState = (page, domain) =>
   check('search page: cards of a hidden domain are hidden too',
     searchInfo.ofDomain === 0 || searchInfo.ofDomain === searchInfo.hidden, JSON.stringify(searchInfo));
 
-  // "/site/<host>/" is that domain's own listing and is deliberately exempt.
   const sitePage = await openPage();
   await sitePage.goto(`https://b.hatena.ne.jp/site/${target.domain}/`, { waitUntil: 'domcontentloaded', timeout: 90000 });
   await sitePage.waitForSelector('.entrylist-contents', { timeout: 60000 }).catch(() => {});
@@ -125,8 +106,6 @@ const hiddenState = (page, domain) =>
   });
   check('site page of a hidden domain still shows its entries', siteInfo.cards > 0 && siteInfo.hidden === 0, JSON.stringify(siteInfo));
 
-  // Global toggle: the checkbox is visually replaced by .switch-track, so
-  // click the track rather than the (0-sized) input.
   const badgeOn = await sw.evaluate(() => chrome.action.getBadgeText({}));
   await optionsPage.click('.switch-track');
   await page.waitForTimeout(800);
@@ -140,7 +119,6 @@ const hiddenState = (page, domain) =>
   const whileEnabled = await hiddenState(page, target.domain);
   check('global toggle back on: cards are hidden again', whileEnabled.hidden === whileEnabled.total, JSON.stringify(whileEnabled));
 
-  // Removing a domain must un-hide live, without a reload.
   await optionsPage.locator(`#domain-list li:has(.domain-value:text-is("${target.domain}")) .remove`).click();
   await page.waitForFunction(
     (d) => [...document.querySelectorAll('.hdf-card')].filter((c) => c.querySelector(`a[href^="/site/${d}/"]`)).every((c) => getComputedStyle(c).display !== 'none'),
